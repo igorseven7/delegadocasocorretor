@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Chat - Caso Botafogo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap');
+        body {
+            font-family: 'Roboto Mono', monospace;
+        }
+        #chat-container::-webkit-scrollbar {
+            width: 8px;
+        }
+        #chat-container::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+        #chat-container::-webkit-scrollbar-thumb {
+            background-color: #4a4a4a;
+            border-radius: 20px;
+            border: 3px solid #1a1a1a;
+        }
+    </style>
+</head>
+<body class="bg-black text-gray-200 flex flex-col items-center justify-center min-h-screen p-4">
+
+    <div class="w-full max-w-4xl h-[90vh] bg-gray-900 rounded-lg shadow-2xl flex flex-col border border-gray-700">
+        <!-- Cabeçalho -->
+        <div class="p-4 border-b border-gray-700 bg-black rounded-t-lg">
+            <h1 class="text-xl font-bold text-center text-yellow-400">DELEGADO VIRTUAL</h1>
+            <p class="text-sm text-center text-gray-500">CASO BOTAFOGO (HOMICÍDIO DE LUCAS MENEZES)</p>
+        </div>
+
+        <!-- Área do Chat -->
+        <div id="chat-container" class="flex-1 p-6 overflow-y-auto space-y-4">
+            <!-- Mensagem inicial do Delegado -->
+            <div class="delegado-message">
+                <p class="font-bold text-yellow-400">Delegado:</p>
+                <div class="mt-1 bg-gray-800 rounded-lg p-3 inline-block max-w-xl">
+                    <p>Estou à disposição, investigador. O sistema está carregado com todos os detalhes do caso de Lucas Menezes. Em que posso ajudar?</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input do Usuário -->
+        <div class="p-4 border-t border-gray-700 bg-black">
+            <form id="chat-form" class="flex items-center space-x-3">
+                <input type="text" id="user-input" placeholder="Digite sua pergunta aqui..." class="flex-1 bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 focus:outline-none focus:ring-2 focus:ring-yellow-500 text-white placeholder-gray-500">
+                <button type="submit" class="bg-yellow-600 hover:bg-yellow-700 text-black font-bold py-2 px-4 rounded-lg transition duration-300">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-send"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                </button>
+            </form>
+        </div>
+
+        <!-- Perguntas Pré-prontas -->
+        <div class="p-4 border-t border-gray-700 bg-black rounded-b-lg">
+            <p class="text-xs text-center text-gray-500 mb-2">OU SELECIONE UMA PERGUNTA</p>
+            <div id="quick-questions" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+                 <button class="quick-question-btn">Qual o resumo do caso?</button>
+                 <button class="quick-question-btn">Quem é a vítima?</button>
+                 <button class="quick-question-btn">Onde e quando ocorreu o crime?</button>
+                 <button class="quick-question-btn">Qual foi a arma do crime?</button>
+                 <button class="quick-question-btn">Foi latrocínio?</button>
+                 <button class="quick-question-btn">Quem são as pessoas envolvidas?</button>
+                 <button class="quick-question-btn">Fale sobre a esposa, Mariana.</button>
+                 <button class="quick-question-btn">Fale sobre o agiota, Duca.</button>
+                 <button class="quick-question-btn">Fale sobre o amigo, Marcelo.</button>
+                 <button class="quick-question-btn">Quem é o culpado?</button>
+            </div>
+        </div>
+    </div>
+        <script>
+        const chatContainer = document.getElementById('chat-container');
+        const chatForm = document.getElementById('chat-form');
+        const userInput = document.getElementById('user-input');
+        const quickQuestionsContainer = document.getElementById('quick-questions');
+
+        // Estilo dos botões de pergunta rápida
+        document.querySelectorAll('.quick-question-btn').forEach(button => {
+            button.classList.add('bg-red-900', 'hover:bg-red-800', 'text-white', 'text-xs', 'font-bold', 'py-2', 'px-2', 'rounded-lg', 'transition', 'duration-300', 'text-center');
+        });
+
+        // Base de conhecimento do caso
+        const knowledgeBase = {
+            "resumo": "Lucas Menezes, um corretor de imóveis de 24 anos, foi assassinado a facadas dentro de seu carro em Botafogo. A investigação descartou latrocínio e focou na vida pessoal e financeira conturbada da vítima, que gerou múltiplos suspeitos.",
+            "vítima": "A vítima é Lucas Menezes, 24 anos, corretor de imóveis.",
+            "local": "O corpo foi encontrado no interior do veículo da vítima, um Hatch Prata, em uma rua residencial em Botafogo.",
+            "data": "O óbito ocorreu em 23/09/2025, com a hora estimada pelo IML entre 20:00 e 23:00.",
+            "arma": "A arma do crime foi uma faca de cozinha com lâmina de 20cm, encontrada no banco do passageiro.",
+            "latrocínio": "Descartamos latrocínio. Nenhum pertence da vítima foi roubado. O crime teve outra motivação.",
+            "pessoas envolvidas": "As pessoas envolvidas são:\n- Mariana Silva (Esposa): Ciumenta, fez ameaças.\n- Camila Torres (Ex-namorada): Motivo de brigas entre Lucas e a esposa.\n- Bruna Costa (Amante): Estava com raiva dele na noite do crime.\n- Sofia Ramos (Amante): Ciente dos riscos que Lucas corria.\n- Eduardo 'Duca' Nogueira (Agiota): Cobrava uma dívida alta da vítima.\n- Luana Prado (Cliente): Perdeu dinheiro e o ameaçou publicamente.\n- Renato Campos (Cliente): Sofreu um prejuízo milionário.\n- Patrícia Alves (Cliente): Teve a vida pessoal e financeira prejudicada por Lucas.\n- Marcelo 'Celo' Andrade (Amigo de Infância): Foi enganado em um investimento e perdeu as economias da família.\n- Amigos do Futebol (Thiago, Ronaldo, Gabriel): Tinham pequenas dívidas ou atritos com a vítima.",
+            "suspeitos": "Temos várias linhas de investigação. A vida pessoal e financeira da vítima era complexa. Dividimos os suspeitos entre passionais e por dívidas/acerto de contas. Sobre qual deles gostaria de detalhes?",
+            "mariana": "Mariana Silva, a esposa. Era muito ciumenta, tinha histórico de brigas e chegou a ameaçá-lo por mensagem de WhatsApp, dizendo: 'Um dia eu ainda te mato'.",
+            "camila": "Camila Torres, a ex-namorada. A vítima a procurava insistentemente, o que gerava conflito com a esposa, Mariana. Camila relatou ter medo de Mariana.",
+            "bruna": "Bruna Costa, uma amante. Lucas também a enganava. Ela estava com raiva na noite do crime porque ele desmarcou um encontro com ela.",
+            "sofia": "Sofia Ramos, outra amante. Era mais desapegada, mas tinha ciência de que Lucas levava uma vida de riscos.",
+            "duca": "Eduardo 'Duca' Nogueira, um agiota. Lucas devia a ele R$ 75.000,00. Duca fez ameaças veladas, dizendo que Lucas iria 'complicar a própria vida'.",
+            "luana": "Luana Prado, uma cliente. Ela perdeu R$ 20.000,00 em um negócio por falha de Lucas e o ameaçou publicamente: 'Você vai pagar por isso'.",
+            "renato": "Renato Campos, outro cliente. Sofreu um prejuízo milionário por causa de Lucas e o confrontou publicamente.",
+            "patrícia": "Patrícia Alves, cliente. Teve problemas sérios, como o adiamento do casamento e a perda de um apartamento por culpa de Lucas. Ela o expôs nas redes sociais.",
+            "marcelo": "Marcelo 'Celo' Andrade, amigo de infância. Foi enganado por Lucas em um investimento de R$ 15.000,00. Isso gerou um grande problema financeiro e pessoal para Marcelo, que perdeu as economias da família.",
+            "thiago": "Thiago, amigo do futebol. Tinha um pequeno envolvimento financeiro, mas estava devolvendo um investimento a Lucas. Motivo considerado fraco.",
+            "ronaldo": "Ronaldo, amigo do futebol. Devia uma pequena quantia a Lucas. Motivo considerado fraco.",
+            "gabriel": "Gabriel Mendes, amigo do futebol. Não gostava das atitudes de Lucas, o chamava de 'oportunista'. Havia atritos entre eles, mas sem ameaças diretas.",
+            "resolução": {
+                "culpado": "O culpado é MARCELO 'CELO' ANDRADE.",
+                "como": "Na noite do crime, Lucas ligou para Marcelo, desesperado por pressões financeiras. Eles se encontraram em Botafogo. Durante a discussão, Marcelo, movido pela raiva de ter perdido todas as suas economias, o atingiu com um único golpe de faca no coração. A faca era uma que ele mantinha no carro para uso geral.",
+                "evidências": "As evidências chave foram: \n1. A confissão tardia e contraditória de Marcelo, que depois foi corroborada por dados de celular que o colocaram na cena do crime (ERB 456). \n2. DNA de Marcelo foi encontrado no perfil secundário da faca. \n3. O motivo dele era o mais forte de todos: a perda das economias da família. \n4. O relatório de chamadas confirmou que a última ligação da vítima foi para ele. \n5. O laudo da necrópsia apontou um único golpe certeiro, característico de um ato de fúria.",
+                "sentença": "Marcelo 'Celo' Andrade foi condenado por homicídio qualificado por motivo fútil e por ter agido sob forte emoção."
+            }
+        };
+        
+        const resolutionKeywords = ["quem matou", "culpado", "resolução", "sentença", "desfecho", "solução", "assassino", "resolveu", "resolvido", "final", "resultado"];
+
+        function handleSendMessage(message) {
+             if (message) {
+                addMessage(message, 'investigador');
+                userInput.value = '';
+                setTimeout(() => {
+                    const botResponse = getBotResponse(message);
+                    addMessage(botResponse, 'delegado');
+                }, 1000);
+            }
+        }
+
+        chatForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const userMessage = userInput.value.trim();
+            handleSendMessage(userMessage);
+        });
+
+        quickQuestionsContainer.addEventListener('click', (e) => {
+            if (e.target.classList.contains('quick-question-btn')) {
+                const question = e.target.innerText;
+                handleSendMessage(question);
+            }
+        });
+
+        function addMessage(message, sender) {
+            const messageDiv = document.createElement('div');
+            let formattedMessage = message.replace(/\n/g, '<br>');
+
+            if (sender === 'investigador') {
+                messageDiv.className = 'investigador-message flex justify-end';
+                messageDiv.innerHTML = `
+                    <div class="mt-1 bg-red-900 rounded-lg p-3 inline-block max-w-xl text-white">
+                        <p>${formattedMessage}</p>
+                    </div>`;
+            } else { // Delegado
+                messageDiv.className = 'delegado-message';
+                messageDiv.innerHTML = `
+                    <p class="font-bold text-yellow-400">Delegado:</p>
+                    <div class="mt-1 bg-gray-800 rounded-lg p-3 inline-block max-w-xl">
+                        <p>${formattedMessage}</p>
+                    </div>`;
+            }
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function getBotResponse(userInput) {
+            const lowerInput = userInput.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+            // Verifica se a pergunta é sobre a resolução do caso
+            if (resolutionKeywords.some(keyword => lowerInput.includes(keyword.normalize("NFD").replace(/[\u0300-\u036f]/g, "")))) {
+                const res = knowledgeBase.resolução;
+                return `${res.culpado}\n\nCOMO OCORREU:\n${res.como}\n\nEVIDÊNCIAS CHAVE:\n${res.evidências}\n\nSENTENÇA FINAL:\n${res.sentença}`;
+            }
+
+            // Procura por palavras-chave na base de conhecimento
+            // Dando prioridade para correspondências mais longas/específicas
+            const keys = Object.keys(knowledgeBase).sort((a, b) => b.length - a.length);
+            for (const key of keys) {
+                const normalizedKey = key.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+                 if (key !== 'resolução' && lowerInput.includes(normalizedKey)) {
+                    // Adiciona uma correspondência especial para "onde e quando"
+                    if (lowerInput.includes("onde") && lowerInput.includes("quando")) {
+                        return `${knowledgeBase['local']}\n\n${knowledgeBase['data']}`;
+                    }
+                    return knowledgeBase[key];
+                }
+            }
+
+            return "Não tenho essa informação ou não entendi a pergunta. Poderia reformular, investigador?";
+        }
+
+    </script>
+</body>
+</html>
+
